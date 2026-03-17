@@ -1,0 +1,197 @@
+
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <title>Invoice - INV-2026-10858</title>
+        <style>
+          * { margin: 0; padding: 0; box-sizing: border-box; }
+          body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            padding: 40px; 
+            background: #f5f5f5;
+            color: #333;
+          }
+          .invoice-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+          }
+          .invoice-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+          }
+          .shop-info h1 { font-size: 24px; margin-bottom: 4px; }
+          .shop-info p { opacity: 0.9; font-size: 14px; }
+          .invoice-number-box {
+            text-align: right;
+            background: rgba(255,255,255,0.2);
+            padding: 16px 24px;
+            border-radius: 8px;
+          }
+          .invoice-number-box .label { font-size: 12px; opacity: 0.9; }
+          .invoice-number-box .number { font-size: 18px; font-weight: 700; margin-top: 4px; }
+          .invoice-body { padding: 32px; }
+          .info-section {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 32px;
+            padding-bottom: 24px;
+            border-bottom: 2px solid #f0f0f0;
+          }
+          .info-group h4 {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+          }
+          .info-group p { font-size: 14px; margin-bottom: 4px; }
+          .info-group .highlight { font-weight: 600; color: #333; }
+          .items-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 24px;
+          }
+          .items-table th {
+            background: #f8f9fa;
+            padding: 14px 12px;
+            text-align: left;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #666;
+            font-weight: 600;
+          }
+          .items-table th:nth-child(2),
+          .items-table th:nth-child(3),
+          .items-table th:nth-child(4) { text-align: right; }
+          .items-table th:nth-child(2) { text-align: center; }
+          .totals-section {
+            background: #f8f9fa;
+            padding: 24px;
+            border-radius: 8px;
+            margin-top: 24px;
+          }
+          .total-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            font-size: 14px;
+          }
+          .total-row.grand {
+            border-top: 2px solid #ddd;
+            margin-top: 8px;
+            padding-top: 16px;
+            font-size: 20px;
+            font-weight: 700;
+            color: #667eea;
+          }
+          .payment-badge {
+            display: inline-block;
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+          }
+          .footer {
+            text-align: center;
+            padding: 24px;
+            background: #fafafa;
+            font-size: 12px;
+            color: #666;
+          }
+          @media print {
+            body { background: white; padding: 0; }
+            .invoice-container { box-shadow: none; border-radius: 0; }
+          }
+        </style>
+      </head>
+      <body>
+        <div class="invoice-container">
+          <div class="invoice-header">
+            <div class="shop-info">
+              <h1>Everything OKt</h1>
+              <p>Sales Invoice</p>
+            </div>
+            <div class="invoice-number-box">
+              <div class="label">Invoice Number</div>
+              <div class="number">INV-2026-10858</div>
+            </div>
+          </div>
+          
+          <div class="invoice-body">
+            <div class="info-section">
+              <div class="info-group">
+                <h4>Bill To</h4>
+                <p class="highlight">Walk-in Customer</p>
+                
+              </div>
+              <div class="info-group" style="text-align: right;">
+                <h4>Invoice Details</h4>
+                <p><strong>Date:</strong> 16 Mar 2026, 00:17</p>
+                <p><strong>Cashier:</strong> everythingsokt@gmail.com</p>
+                <p><span class="payment-badge">Cash</span></p>
+              </div>
+            </div>
+            
+            <table class="items-table">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Qty</th>
+                  <th>Price</th>
+                  <th>Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                
+      <tr>
+        <td style="padding: 12px; border-bottom: 1px solid #eee;">
+          <div style="font-weight: 500;">testproduct </div>
+          <div style="font-size: 12px; color: #666;">TES-5375</div>
+        </td>
+        <td style="padding: 12px; text-align: center; border-bottom: 1px solid #eee;">2</td>
+        <td style="padding: 12px; text-align: right; border-bottom: 1px solid #eee;">₦900,000.00</td>
+        <td style="padding: 12px; text-align: right; border-bottom: 1px solid #eee; font-weight: 500;">₦1,800,000.00</td>
+      </tr>
+    
+              </tbody>
+            </table>
+            
+            <div class="totals-section">
+              <div class="total-row">
+                <span>Subtotal</span>
+                <span>₦1,800,000.00</span>
+              </div>
+              <div class="total-row">
+                <span>Discount</span>
+                <span style="color: #f44336;">-₦10,000.00</span>
+              </div>
+              <div class="total-row">
+                <span>Tax</span>
+                <span>₦180.00</span>
+              </div>
+              <div class="total-row grand">
+                <span>Total</span>
+                <span>₦1,790,180.00</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="footer">
+            <p>Thank you for your business!</p>
+            <p style="margin-top: 8px;">Invoice generated on 16 Mar 2026, 00:18</p>
+          </div>
+        </div>
+      </body>
+      </html>
+    

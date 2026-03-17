@@ -1,0 +1,152 @@
+@model DocumentUploadApp.Models.ViewModels.RetrieveViewModel
+@{
+    ViewData["Title"] = "Retrieve Documents";
+}
+
+<div class="page-header animate-in">
+    <h2><i class="bi bi-search me-2"></i>Retrieve Documents</h2>
+    <p>Look up a previous submission using your email address and transaction number.</p>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="alert alert-danger d-flex align-items-center gap-2 rounded-3" role="alert">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <span>@Model.ErrorMessage</span>
+    </div>
+}
+
+<div class="card mb-4 animate-in">
+    <div class="card-header card-header-primary d-flex align-items-center gap-2 py-3 px-4">
+        <i class="bi bi-search fs-5"></i>
+        <span>Search Submission</span>
+    </div>
+    <div class="card-body p-4">
+        <form asp-action="Retrieve" method="post">
+            @Html.AntiForgeryToken()
+            <div class="row g-3 align-items-end">
+                <div class="col-md-5">
+                    <label asp-for="EmailAddress" class="form-label">
+                        <i class="bi bi-envelope me-1"></i> Email Address
+                    </label>
+                    <input asp-for="EmailAddress" class="form-control" placeholder="you@example.com" />
+                    <span asp-validation-for="EmailAddress" class="text-danger small"></span>
+                </div>
+                <div class="col-md-5">
+                    <label asp-for="TransactionNumber" class="form-label">
+                        <i class="bi bi-hash me-1"></i> Transaction Number
+                    </label>
+                    <input asp-for="TransactionNumber" class="form-control" placeholder="TXN-XXXXXXXX-XXXX" />
+                    <span asp-validation-for="TransactionNumber" class="text-danger small"></span>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search me-1"></i> Search
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (Model.HasResults)
+{
+    <div class="card mb-4 animate-in">
+        <div class="card-header card-header-success d-flex align-items-center gap-2 py-3 px-4">
+            <i class="bi bi-person-check fs-5"></i>
+            <span>Submission Details</span>
+        </div>
+        <div class="card-body p-4">
+            <div class="row g-3">
+                <div class="col-md-4 d-flex align-items-center gap-2">
+                    <i class="bi bi-person-circle text-primary fs-5"></i>
+                    <div>
+                        <div class="small text-muted">Full Name</div>
+                        <div class="fw-semibold">@Model.FullName</div>
+                    </div>
+                </div>
+                <div class="col-md-4 d-flex align-items-center gap-2">
+                    <i class="bi bi-envelope text-primary fs-5"></i>
+                    <div>
+                        <div class="small text-muted">Email</div>
+                        <div class="fw-semibold">@Model.EmailAddress</div>
+                    </div>
+                </div>
+                <div class="col-md-4 d-flex align-items-center gap-2">
+                    <i class="bi bi-calendar3 text-primary fs-5"></i>
+                    <div>
+                        <div class="small text-muted">Submitted On</div>
+                        <div class="fw-semibold">@Model.SubmittedOn?.ToString("dd MMM yyyy HH:mm")</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card animate-in">
+        <div class="card-header card-header-accent d-flex align-items-center justify-content-between py-3 px-4">
+            <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-files fs-5"></i>
+                <span>Documents</span>
+            </div>
+            <span class="badge-file-count" style="background:rgba(255,255,255,.2); color:#fff;">
+                @Model.Documents.Count file@(Model.Documents.Count != 1 ? "s" : "")
+            </span>
+        </div>
+        <div class="card-body p-0">
+            @if (Model.Documents.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table mb-0">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Document</th>
+                                <th>File Name</th>
+                                <th>Size</th>
+                                <th>Uploaded</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (var i = 0; i < Model.Documents.Count; i++)
+                            {
+                                var doc = Model.Documents[i];
+                                var sizeKb = doc.FileSize / 1024.0;
+                                var sizeDisplay = sizeKb >= 1024
+                                    ? $"{(sizeKb / 1024.0):F1} MB"
+                                    : $"{sizeKb:F1} KB";
+                                <tr>
+                                    <td class="text-muted">@(i + 1)</td>
+                                    <td class="fw-semibold">
+                                        <i class="bi bi-file-earmark text-primary me-1"></i>@doc.DocumentTitle
+                                    </td>
+                                    <td class="text-muted small">@doc.OriginalFileName</td>
+                                    <td><span class="badge-file-count">@sizeDisplay</span></td>
+                                    <td class="text-muted small">@doc.UploadedOn.ToString("dd MMM yyyy HH:mm")</td>
+                                    <td>
+                                        <a asp-action="ViewDocument" asp-route-id="@doc.Id"
+                                           class="btn btn-sm btn-primary" target="_blank">
+                                            <i class="bi bi-eye me-1"></i> View
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="empty-state py-5">
+                    <div class="empty-icon"><i class="bi bi-folder2-open"></i></div>
+                    <p class="mb-0">No documents found for this submission.</p>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

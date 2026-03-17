@@ -1,0 +1,340 @@
+﻿@model DocumentUploadApp.Models.ViewModels.UploadViewModel
+@{
+    ViewData["Title"] = "Upload Documents";
+}
+
+<div class="page-header animate-in">
+    <h2><i class="bi bi-cloud-arrow-up me-2"></i>Upload Documents</h2>
+    <p>Securely upload your documents and receive a transaction number for retrieval.</p>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.SuccessMessage))
+{
+    <div class="alert alert-success-custom p-4 mb-4 animate-in">
+        <div class="d-flex align-items-start gap-3">
+            <i class="bi bi-check-circle-fill fs-3 text-success"></i>
+            <div>
+                <h5 class="fw-bold mb-1">Submission Successful!</h5>
+                <p class="mb-2">Your documents have been submitted. A confirmation email has been sent to <strong>@Model.EmailAddress</strong>.</p>
+                <div class="txn-badge">
+                    <i class="bi bi-hash"></i> @Model.TransactionNumber
+                </div>
+                <div class="mt-2">
+                    <a asp-action="Retrieve" class="text-decoration-none fw-semibold">
+                        <i class="bi bi-arrow-right-circle me-1"></i> Retrieve your documents
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+<form id="submitForm" asp-action="Submit" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" id="uploadedFilesJson" name="uploadedFilesJson" />
+
+    <div class="row g-4">
+        <!-- Left Column: Personal Info + Upload -->
+        <div class="col-lg-8">
+            <div class="card mb-4 animate-in">
+                <div class="card-header card-header-primary d-flex align-items-center gap-2 py-3 px-4">
+                    <i class="bi bi-person-circle fs-5"></i>
+                    <span>Personal Information</span>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="FullName" class="form-label">
+                                <i class="bi bi-person me-1"></i> Full Name
+                            </label>
+                            <input asp-for="FullName" class="form-control" placeholder="Enter your full name" />
+                            <span asp-validation-for="FullName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="EmailAddress" class="form-label">
+                                <i class="bi bi-envelope me-1"></i> Email Address
+                            </label>
+                            <input asp-for="EmailAddress" class="form-control" placeholder="you@example.com" />
+                            <span asp-validation-for="EmailAddress" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-4 animate-in">
+                <div class="card-header card-header-accent d-flex align-items-center gap-2 py-3 px-4">
+                    <i class="bi bi-file-earmark-arrow-up fs-5"></i>
+                    <span>Upload Documents</span>
+                </div>
+                <div class="card-body p-4">
+                    <div class="drop-zone" id="dropZone">
+                        <input type="file" id="fileInput" multiple style="display:none;" />
+                        <div class="drop-icon"><i class="bi bi-cloud-upload"></i></div>
+                        <p class="mb-1 fw-semibold">Drag &amp; drop files here</p>
+                        <p class="small">or <span class="browse-link" id="browseBtn">browse your computer</span></p>
+                        <p class="small text-muted mb-0">Supported: Images, PDF, Word, Excel &bull; Max 100 MB per file</p>
+                    </div>
+
+                    <div id="progressArea" class="mt-3"></div>
+
+                    <div id="uploadedList" class="mt-4">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <h6 class="fw-bold mb-0">
+                                <i class="bi bi-file-check me-1"></i> Files Selected
+                                <span class="badge-file-count ms-2" id="fileCountBadge" style="display:none;">0</span>
+                            </h6>
+                        </div>
+                        <div class="table-responsive" id="uploadedTableWrap" style="display:none;">
+                            <table class="table mb-0" id="uploadedTable">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Document</th>
+                                        <th>File Name</th>
+                                        <th>Size</th>
+                                        <th style="width:80px;"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="uploadedTableBody"></tbody>
+                            </table>
+                        </div>
+                        <div id="noDocsMsg" class="empty-state py-4">
+                            <div class="empty-icon"><i class="bi bi-inbox"></i></div>
+                            <p class="mb-0">No documents uploaded yet</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" id="submitBtn" class="btn btn-success btn-lg px-5" disabled>
+                <span class="btn-label"><i class="bi bi-send me-2"></i> Submit Documents</span>
+                <span class="spinner-border spinner-border-sm ms-2 d-none" role="status" aria-hidden="true"></span>
+            </button>
+        </div>
+
+        <!-- Right Column: Recent Uploads -->
+        <div class="col-lg-4">
+            <div class="card animate-in">
+                <div class="card-header d-flex align-items-center gap-2 py-3 px-4 bg-white">
+                    <i class="bi bi-clock-history text-primary"></i>
+                    <span class="fw-bold">Recent Submissions</span>
+                </div>
+                <div class="card-body p-0">
+                    @if (Model.RecentSubmissions.Any())
+                    {
+                        <div class="list-group list-group-flush">
+                            @foreach (var sub in Model.RecentSubmissions)
+                            {
+                                <div class="list-group-item px-4 py-3">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <div class="fw-semibold text-truncate" style="max-width:180px;">@sub.FullName</div>
+                                            <div class="txn-badge mt-1" style="font-size:.75rem; padding:.2rem .5rem;">
+                                                @sub.TransactionNumber
+                                            </div>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="badge-file-count">@sub.DocumentCount file@(sub.DocumentCount != 1 ? "s" : "")</span>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex justify-content-between mt-2">
+                                        <small class="text-muted">
+                                            <i class="bi bi-calendar3 me-1"></i>@sub.SubmittedOn.ToString("dd MMM yyyy")
+                                        </small>
+                                        <small class="text-muted">
+                                            @{
+                                                var sizeKb = sub.TotalSize / 1024.0;
+                                                var sizeDisplay = sizeKb >= 1024
+                                                    ? $"{(sizeKb / 1024.0):F1} MB"
+                                                    : $"{sizeKb:F0} KB";
+                                            }
+                                            <i class="bi bi-hdd me-1"></i>@sizeDisplay
+                                        </small>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="empty-state py-4">
+                            <div class="empty-icon"><i class="bi bi-folder2-open"></i></div>
+                            <p class="mb-0 small">No submissions yet</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        var uploadedFiles = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+            Model.SuccessMessage != null
+                ? new List<object>() // clear after successful submit
+                : Model.UploadedDocuments.Select(d => new
+                {
+                    documentTitle = d.DocumentTitle,
+                    originalFileName = d.OriginalFileName,
+                    storedFileName = d.StoredFileName,
+                    contentType = d.ContentType,
+                    fileSize = d.FileSize
+                })
+        ));
+
+        if (!Array.isArray(uploadedFiles)) {
+            uploadedFiles = [];
+        }
+
+        // Drag & drop
+        var dropZone = document.getElementById('dropZone');
+        var fileInput = document.getElementById('fileInput');
+        var browseBtn = document.getElementById('browseBtn');
+
+        browseBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            fileInput.click();
+        });
+        dropZone.addEventListener('click', function (e) {
+            if (e.target === fileInput) return;
+            fileInput.click();
+        });
+        dropZone.addEventListener('dragover', function (e) { e.preventDefault(); dropZone.classList.add('drag-over'); });
+        dropZone.addEventListener('dragleave', function () { dropZone.classList.remove('drag-over'); });
+        dropZone.addEventListener('drop', function (e) {
+            e.preventDefault();
+            dropZone.classList.remove('drag-over');
+            if (e.dataTransfer.files.length > 0) {
+                fileInput.files = e.dataTransfer.files;
+                uploadFiles();
+            }
+        });
+        fileInput.addEventListener('change', function () {
+            if (fileInput.files.length > 0) uploadFiles();
+        });
+
+        function uploadFiles() {
+            var files = fileInput.files;
+            if (files.length === 0) return;
+
+            var progressArea = document.getElementById('progressArea');
+
+            for (var i = 0; i < files.length; i++) {
+                (function (file, index) {
+                    var progressId = 'progress-' + Date.now() + '-' + index;
+                    var progressHtml = '<div id="' + progressId + '" class="upload-progress-item">' +
+                        '<div class="d-flex justify-content-between align-items-center mb-1">' +
+                        '<span class="fw-semibold small text-truncate" style="max-width:70%;">' +
+                        '<i class="bi bi-file-earmark me-1 text-primary"></i>' + file.name + '</span>' +
+                        '<span class="progress-percent small text-muted">0%</span>' +
+                        '</div>' +
+                        '<div class="progress">' +
+                        '<div class="progress-bar" role="progressbar" style="width: 0%"></div>' +
+                        '</div></div>';
+                    progressArea.insertAdjacentHTML('beforeend', progressHtml);
+
+                    var formData = new FormData();
+                    formData.append('file', file);
+
+                    var xhr = new XMLHttpRequest();
+                    xhr.open('POST', '/Document/UploadFile', true);
+
+                    var token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+                    xhr.setRequestHeader('RequestVerificationToken', token);
+
+                    xhr.upload.onprogress = function (e) {
+                        if (e.lengthComputable) {
+                            var percent = Math.round((e.loaded / e.total) * 100);
+                            var progDiv = document.getElementById(progressId);
+                            progDiv.querySelector('.progress-bar').style.width = percent + '%';
+                            progDiv.querySelector('.progress-percent').textContent = percent + '%';
+                        }
+                    };
+
+                    xhr.onload = function () {
+                        var progDiv = document.getElementById(progressId);
+                        if (xhr.status === 200) {
+                            var result = JSON.parse(xhr.responseText);
+                            if (result.success) {
+                                progDiv.querySelector('.progress-bar').style.background = 'linear-gradient(90deg, #059669, #34d399)';
+                                progDiv.querySelector('.progress-bar').style.width = '100%';
+                                progDiv.querySelector('.progress-percent').innerHTML = '<i class="bi bi-check-circle-fill text-success"></i>';
+                                uploadedFiles.push(result);
+                                updateUploadedTable();
+                            } else {
+                                progDiv.querySelector('.progress-bar').style.background = '#ef4444';
+                                progDiv.querySelector('.progress-percent').innerHTML = '<i class="bi bi-x-circle-fill text-danger"></i>';
+                            }
+                        } else {
+                            progDiv.querySelector('.progress-bar').style.background = '#ef4444';
+                            progDiv.querySelector('.progress-percent').innerHTML = '<i class="bi bi-x-circle-fill text-danger"></i>';
+                        }
+                        setTimeout(function () { progDiv.remove(); }, 2000);
+                    };
+
+                    xhr.onerror = function () {
+                        var progDiv = document.getElementById(progressId);
+                        progDiv.querySelector('.progress-bar').style.background = '#ef4444';
+                        progDiv.querySelector('.progress-percent').innerHTML = '<i class="bi bi-x-circle-fill text-danger"></i>';
+                        setTimeout(function () { progDiv.remove(); }, 2000);
+                    };
+
+                    xhr.send(formData);
+                })(files[i], i);
+            }
+            fileInput.value = '';
+        }
+
+        function updateUploadedTable() {
+            var tbody = document.getElementById('uploadedTableBody');
+            tbody.innerHTML = '';
+            uploadedFiles.forEach(function (f, idx) {
+                var sizeKb = f.fileSize / 1024;
+                var sizeStr = sizeKb >= 1024 ? (sizeKb / 1024).toFixed(1) + ' MB' : sizeKb.toFixed(1) + ' KB';
+                var row = '<tr>' +
+                    '<td class="text-muted">' + (idx + 1) + '</td>' +
+                    '<td class="fw-semibold">' + f.documentTitle + '</td>' +
+                    '<td class="text-muted small">' + f.originalFileName + '</td>' +
+                    '<td><span class="badge-file-count">' + sizeStr + '</span></td>' +
+                    '<td><button type="button" class="btn btn-sm btn-outline-danger border-0" onclick="removeFile(' + idx + ')" title="Remove">' +
+                    '<i class="bi bi-trash3"></i></button></td>' +
+                    '</tr>';
+                tbody.insertAdjacentHTML('beforeend', row);
+            });
+
+            var hasFiles = uploadedFiles.length > 0;
+            document.getElementById('uploadedTableWrap').style.display = hasFiles ? 'block' : 'none';
+            document.getElementById('noDocsMsg').style.display = hasFiles ? 'none' : 'block';
+            document.getElementById('submitBtn').disabled = !hasFiles;
+            var badge = document.getElementById('fileCountBadge');
+            badge.style.display = hasFiles ? 'inline' : 'none';
+            badge.textContent = uploadedFiles.length;
+        }
+
+        function removeFile(index) {
+            uploadedFiles.splice(index, 1);
+            updateUploadedTable();
+        }
+
+        document.getElementById('submitForm').addEventListener('submit', function (e) {
+            if (uploadedFiles.length === 0) {
+                e.preventDefault();
+                alert('Please upload at least one document before submitting.');
+                return false;
+            }
+            document.getElementById('uploadedFilesJson').value = JSON.stringify(uploadedFiles);
+
+            // show submitting state
+            var btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.querySelector('.btn-label').innerHTML = '<i class="bi bi-hourglass-split me-2"></i>Submitting...';
+            btn.querySelector('.spinner-border').classList.remove('d-none');
+        });
+
+        updateUploadedTable();
+    </script>
+}

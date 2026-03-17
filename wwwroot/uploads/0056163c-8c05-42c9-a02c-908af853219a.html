@@ -1,0 +1,164 @@
+
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <title>Receipt - INV-2026-47312</title>
+        <style>
+          * { margin: 0; padding: 0; box-sizing: border-box; }
+          body { 
+            font-family: 'Courier New', monospace; 
+            padding: 20px; 
+            background: white;
+            color: #333;
+            max-width: 320px;
+            margin: 0 auto;
+          }
+          .receipt-container {
+            background: white;
+            padding: 20px;
+          }
+          .header {
+            text-align: center;
+            border-bottom: 2px dashed #333;
+            padding-bottom: 16px;
+            margin-bottom: 16px;
+          }
+          .shop-name {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 4px;
+          }
+          .receipt-title {
+            font-size: 14px;
+            color: #666;
+          }
+          .meta-info {
+            font-size: 12px;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px dashed #ddd;
+          }
+          .meta-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+          }
+          .items-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 16px;
+          }
+          .totals {
+            border-top: 2px dashed #333;
+            padding-top: 12px;
+          }
+          .total-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 0;
+            font-size: 13px;
+          }
+          .total-row.grand {
+            font-size: 18px;
+            font-weight: bold;
+            border-top: 1px solid #333;
+            padding-top: 8px;
+            margin-top: 8px;
+          }
+          .payment-info {
+            background: #f5f5f5;
+            padding: 12px;
+            margin: 16px 0;
+            border-radius: 4px;
+          }
+          .footer {
+            text-align: center;
+            font-size: 12px;
+            color: #666;
+            border-top: 2px dashed #333;
+            padding-top: 16px;
+            margin-top: 16px;
+          }
+          .footer p { margin-bottom: 4px; }
+          @media print {
+            body { padding: 0; }
+          }
+        </style>
+      </head>
+      <body>
+        <div class="receipt-container">
+          <div class="header">
+            <div class="shop-name">Everything OKt</div>
+            <div class="receipt-title">SALES RECEIPT</div>
+          </div>
+          
+          <div class="meta-info">
+            <div class="meta-row">
+              <span>Receipt #:</span>
+              <span>INV-2026-47312</span>
+            </div>
+            <div class="meta-row">
+              <span>Date:</span>
+              <span>16 Mar 2026, 00:21</span>
+            </div>
+            <div class="meta-row">
+              <span>Customer:</span>
+              <span>alaja halimat</span>
+            </div>
+            <div class="meta-row">
+              <span>Cashier:</span>
+              <span>everythingsokt@gmail.com</span>
+            </div>
+          </div>
+          
+          <table class="items-table">
+            <tbody>
+              
+      <tr>
+        <td style="padding: 8px 0; border-bottom: 1px dashed #ddd;">
+          <div style="font-weight: 500; font-size: 13px;">Palm Oil 25L</div>
+          <div style="font-size: 11px; color: #666;">155 x ₦5,500.00</div>
+        </td>
+        <td style="padding: 8px 0; text-align: right; border-bottom: 1px dashed #ddd; font-weight: 500;">
+          ₦852,500.00
+        </td>
+      </tr>
+    
+            </tbody>
+          </table>
+          
+          <div class="totals">
+            <div class="total-row">
+              <span>Subtotal</span>
+              <span>₦852,500.00</span>
+            </div>
+            <div class="total-row">
+              <span>Discount</span>
+              <span>-₦9,000.00</span>
+            </div>
+            <div class="total-row">
+              <span>Tax</span>
+              <span>₦0.00</span>
+            </div>
+            <div class="total-row grand">
+              <span>TOTAL</span>
+              <span>₦843,500.00</span>
+            </div>
+          </div>
+          
+          <div class="payment-info">
+            <div class="total-row">
+              <span>Payment Method:</span>
+              <span>Cash</span>
+            </div>
+            
+          </div>
+          
+          <div class="footer">
+            <p>Thank you for shopping with us!</p>
+            <p>Please keep this receipt for your records.</p>
+          </div>
+        </div>
+      </body>
+      </html>
+    

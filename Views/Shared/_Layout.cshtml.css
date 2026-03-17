@@ -1,0 +1,17 @@
+﻿/* Layout-scoped overrides — most styling now lives in site.css */
+
+a.navbar-brand {
+  white-space: normal;
+  text-align: center;
+  word-break: break-all;
+}
+
+a {
+  color: var(--primary, #4f46e5);
+}
+
+.nav-pills .nav-link.active, .nav-pills .show > .nav-link {
+  color: #fff;
+  background-color: var(--primary, #4f46e5);
+  border-color: var(--primary-dark, #3730a3);
+}
